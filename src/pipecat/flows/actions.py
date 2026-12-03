@@ -170,6 +170,7 @@ class ActionManager:
 
         The handler runs inside the node entries its action was queued in, which
         wait for it. The action ends when the handler does, even if it raises.
+        If the handler is cancelled, what it left is dropped instead.
         """
         run = _FunctionActionRun()
         self._function_action_runs.add(run)
@@ -179,6 +180,7 @@ class ActionManager:
             await frame.function(frame.action, self._flow_manager)
         except asyncio.CancelledError:
             run.after = None
+            await self._flow_manager._drop_move_waiting_for(run)
             raise
         finally:
             _ENTERING.reset(entering)
